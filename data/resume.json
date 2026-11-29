@@ -1,0 +1,125 @@
+{
+  "profile": {
+    "name": "MIA_Ether",
+    "handle": "@MIA03ther",
+    "location": {
+      "en": "Guangzhou, China (23.13°N)",
+      "zh": "中国 · 广州 (23.13°N)"
+    },
+    "headline": {
+      "en": "Undergraduate · Learning AI Applications, Backend Systems & Data",
+      "zh": "本科在读 · 专注于软件基础、AI 应用与后端系统"
+    },
+    "summary": {
+      "en": "Undergraduate based in Guangzhou. Rebuilding programming fundamentals line by line through CS50P and CS61A, shipping work in public across AI applications, backend services, and data analysis. Sensitive academic details are redacted in the public edition.",
+      "zh": "坐标广州的本科学习者。正通过 CS50P 与 CS61A 从零夯实编程基本功，坚持理解并审查每一行代码；主要关注 AI 应用落地、后端架构与数据工程。公开版已隐去敏感院校与专业信息。"
+    },
+    "email": "mia03ther@gmail.com",
+    "github": "https://github.com/mia03ther",
+    "x": "https://x.com/MIA03ther",
+    "website": "https://mia03ther.github.io/"
+  },
+  "education": [
+    {
+      "school": {
+        "en": "[REDACTED] University",
+        "zh": "████████ 大学"
+      },
+      "degree": {
+        "en": "B.S. in [REDACTED] Management & Applications",
+        "zh": "████████ 专业（本科）"
+      },
+      "period": "2026 – 2030",
+      "redacted": true,
+      "details": {
+        "en": "Unlock with passcode to view full academic institution and coursework transcript.",
+        "zh": "输入查看口令可解锁完整院校、专业与课程成绩坐标。"
+      }
+    }
+  ],
+  "skills": [
+    {
+      "group": { "en": "Languages & Core", "zh": "编程语言与基础" },
+      "items": ["Python", "SQL (Learning)", "HTML / CSS / JavaScript", "Git & GitHub"]
+    },
+    {
+      "group": { "en": "Focus Areas", "zh": "探索方向" },
+      "items": ["AI Applications", "Backend APIs", "Data Cleaning & Analysis", "Agent Workflows"]
+    },
+    {
+      "group": { "en": "Engineering Habits", "zh": "工程习惯" },
+      "items": ["Research -> Plan -> Code -> Test -> Review", "Writing & explaining code line by line"]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Arbitra",
+      "url": "https://github.com/Ali-Adel-Nour/Arbitra",
+      "role": { "en": "Contributor", "zh": "项目贡献者" },
+      "period": "2026",
+      "summary": {
+        "en": "AI-operated escrow court and reputation protocol.",
+        "zh": "由 AI 驱动的仲裁托管法庭与声誉协议。"
+      },
+      "highlights": {
+        "en": [
+          "Collaborated on an open-source protocol combining escrow workflows and AI-assisted dispute resolution.",
+          "Switch to Edit Mode after unlocking to document specific PRs and owned modules."
+        ],
+        "zh": [
+          "参与开源 AI 仲裁托管与声誉协议仓库协作（可解锁并在编辑模式补充个人负责模块与 PR 细节）。"
+        ]
+      },
+      "tags": ["AI Protocol", "Open Source"]
+    },
+    {
+      "name": "Campus Toolkit",
+      "url": "https://github.com/mia03ther/campus-toolkit",
+      "role": { "en": "Creator & Maintainer", "zh": "创建者与维护者" },
+      "period": "2026",
+      "summary": {
+        "en": "Organized suite of lightweight utilities for university coursework and daily workflows.",
+        "zh": "面向日常学习与课程效率的工具集合与工程化实践。"
+      },
+      "highlights": {
+        "en": [
+          "Structured repository with clean layout, documentation, and engineering baselines."
+        ],
+        "zh": [
+          "独立完成项目目录治理、文档脱敏与工程规范化整理并开源发布。"
+        ]
+      },
+      "tags": ["Utilities", "Workflow"]
+    }
+  ],
+  "roadmap": [
+    {
+      "period": "2026–27",
+      "detail": {
+        "en": "Fundamentals: CS50P, then CS61A, writing my own code.",
+        "zh": "夯实基础：依次攻克 CS50P 与 CS61A，独立手写全部代码。"
+      }
+    },
+    {
+      "period": "2027–28",
+      "detail": {
+        "en": "CS core: data structures and algorithms, and a first project with real users.",
+        "zh": "核心内功：学习数据结构与算法，上线首个拥有真实用户的项目。"
+      }
+    },
+    {
+      "period": "2028–29",
+      "detail": {
+        "en": "Specialize: AI applications or data engineering, plus internships.",
+        "zh": "方向深耕：聚焦 AI 应用或数据工程，投入工程实习。"
+      }
+    },
+    {
+      "period": "2029–30",
+      "detail": {
+        "en": "Ship: graduate with work I can explain line by line.",
+        "zh": "交付毕业：带着能逐行讲透原理的作品迈向毕业。"
+      }
+    }
+  ]
+}

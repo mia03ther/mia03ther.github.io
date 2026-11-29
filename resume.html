@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio &amp; Resume — MIA_Ether</title>
+  <meta name="description" content="Editable portfolio & dossier of MIA_Ether with passcode vault decryption and A4 PDF export." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,500;1,700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="page-resume">
+  <svg class="noise-overlay no-print" aria-hidden="true">
+    <filter id="noiseFilter">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#noiseFilter)" />
+  </svg>
+
+  <div class="world-stage no-print" id="worldStage" aria-hidden="true">
+    <div class="world-sky sky-base"></div>
+    <div class="world-sky sky-mid"></div>
+    <div class="world-sky sky-end"></div>
+    <div class="blueprint-grid"></div>
+    <canvas id="particleCanvas"></canvas>
+  </div>
+
+  <div class="scroll-progress no-print" id="scrollProgress" aria-hidden="true"></div>
+  <div class="cursor-dot no-print" id="cursorDot" aria-hidden="true"></div>
+  <div class="cursor-ring no-print" id="cursorRing" aria-hidden="true"></div>
+
+  <header class="site-header solid no-print" id="siteHeader">
+    <nav class="nav container" aria-label="Primary">
+      <a class="logo" href="index.html" aria-label="MIA_Ether home">
+        <span class="logo-mark" aria-hidden="true">M</span>
+        <span class="logo-text">MIA_Ether</span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html#about" data-i18n="navAbout">About</a></li>
+        <li><a href="index.html#now" data-i18n="navNow">Now</a></li>
+        <li><a href="index.html#projects" data-i18n="navProjects">Projects</a></li>
+        <li><a href="blog.html" data-i18n="navWriting">Writing</a></li>
+        <li><a href="resume.html" class="active" data-i18n="navResume">Resume</a></li>
+        <li><a href="index.html#contact" data-i18n="contactTitle">Contact</a></li>
+        <li><a href="https://github.com/mia03ther" target="_blank" rel="noopener" class="nav-external" data-i18n="navGitHub">GitHub</a></li>
+      </ul>
+      <div class="nav-right">
+        <button class="icon-btn" id="langToggle" aria-label="Language" aria-haspopup="listbox" aria-expanded="false">
+          <span class="mono" id="langLabel">EN</span>
+        </button>
+        <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Theme">
+          <span class="icon-sun" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          </span>
+          <span class="icon-moon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+        </button>
+        <button class="icon-btn" id="termBtn" aria-label="Terminal" title="Terminal">
+          <span class="mono" style="font-size:0.72rem">&gt;_</span>
+        </button>
+        <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="lang-panel" id="langPanel" hidden>
+      <div class="lang-panel-inner">
+        <button class="lang-option" data-lang="en">English</button>
+        <button class="lang-option" data-lang="zh">简体中文</button>
+        <button class="lang-option" data-lang="ru">Русский</button>
+        <button class="lang-option" data-lang="it">Italiano</button>
+        <button class="lang-option" data-lang="es">Español</button>
+        <button class="lang-option" data-lang="ja">日本語</button>
+        <button class="lang-option" data-lang="pt">Português</button>
+        <button class="lang-option" data-lang="ko">한국어</button>
+        <button class="lang-option" data-lang="fr">Français</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="resume-main container">
+    <!-- Control Toolbar (automatically hidden in PDF export) -->
+    <section class="resume-toolbar no-print" aria-label="Resume Controls">
+      <div class="resume-status-wrap">
+        <span class="vault-dot" id="vaultStatusDot" aria-hidden="true"></span>
+        <span class="section-tag mono" id="vaultBadge" data-i18n="resumeBadge" style="margin:0">PORTFOLIO &amp; DOSSIER // REDACTED PUBLIC EDITION</span>
+      </div>
+      <div class="resume-actions">
+        <button type="button" class="tool-btn tool-btn-accent" id="unlockVaultBtn">
+          <span id="unlockBtnLabel" data-i18n="resumeUnlockBtn">Unlock Passcode</span>
+        </button>
+        <button type="button" class="tool-btn" id="toggleEditBtn">
+          <span id="editBtnLabel" data-i18n="resumeEditBtn">Edit</span>
+        </button>
+        <button type="button" class="tool-btn" id="encryptVaultBtn" data-i18n="resumeEncryptBtn">Encrypt &amp; Save Vault</button>
+        <button type="button" class="tool-btn" id="exportJsonBtn" data-i18n="resumeExportJsonBtn">Download Public JSON</button>
+        <button type="button" class="tool-btn" id="resetResumeBtn" data-i18n="resumeResetBtn">Reset</button>
+        <button type="button" class="tool-btn tool-btn-primary" id="exportPdfBtn">
+          <span data-i18n="resumePdfBtn">Export PDF</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="resume-edit-banner no-print" id="editModeBanner" hidden>
+      <p class="mono" data-i18n="resumeEditHint">Click any field below while in Edit Mode to modify it directly. Changes auto-save locally; use Encrypt &amp; Save Vault to generate data/resume.vault.json for GitHub.</p>
+    </div>
+
+    <!-- Printable & Interactive A4 Dossier Sheet -->
+    <article class="resume-sheet" id="resumeSheet" aria-label="Curriculum Vitae and Portfolio"></article>
+  </main>
+
+  <footer class="site-footer no-print" aria-label="Site footer">
+    <div class="container footer-inner">
+      <div class="footer-links">
+        <a href="index.html" data-i18n="postBackHome">Home</a>
+        <a href="blog.html" data-i18n="navWriting">Writing</a>
+        <a href="https://github.com/mia03ther" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <p class="footer-note mono">© <span id="year"></span> MIA_Ether</p>
+    </div>
+  </footer>
+
+  <!-- Passcode Unlock / Vault Encryption Modal -->
+  <div class="vault-overlay no-print" id="vaultOverlay" hidden>
+    <div class="vault-modal" role="dialog" aria-modal="true" aria-labelledby="vaultModalTitle">
+      <h2 class="vault-title" id="vaultModalTitle" data-i18n="resumeModalTitle">Enter Access Passcode</h2>
+      <p class="vault-desc" id="vaultModalDesc" data-i18n="resumeModalDesc">Decrypt the private AES-256-GCM resume vault locally in your browser to reveal redacted details.</p>
+      <form id="vaultForm">
+        <input type="password" id="vaultPasscodeInput" class="vault-input mono" data-i18n-placeholder="resumeModalPlaceholder" placeholder="Passcode..." autocomplete="off" required />
+        <p class="vault-error mono" id="vaultError" hidden></p>
+        <div class="vault-modal-actions">
+          <button type="button" class="tool-btn" id="vaultCancelBtn" data-i18n="resumeModalCancel">Cancel</button>
+          <button type="submit" class="tool-btn tool-btn-primary" id="vaultSubmitBtn" data-i18n="resumeModalUnlock">Decrypt &amp; Reveal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Terminal Modal -->
+  <div class="terminal-overlay no-print" id="terminalOverlay" hidden>
+    <div class="terminal-window" role="dialog" aria-modal="true" aria-label="Terminal">
+      <div class="terminal-bar">
+        <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="mono terminal-title">mia@ether:~</span>
+        <button class="terminal-close" id="terminalClose" aria-label="Close terminal">×</button>
+      </div>
+      <div class="terminal-body" id="terminalBody"></div>
+      <div class="terminal-input-row">
+        <span class="mono t-prompt"><span class="t-green">mia@ether</span>:<span class="t-cyan">~</span>$</span>
+        <input type="text" id="terminalInput" class="terminal-input mono" autocomplete="off" spellcheck="false" placeholder="type help" aria-label="Terminal input" />
+      </div>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/resume.js"></script>
+</body>
+</html>

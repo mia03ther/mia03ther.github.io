@@ -1,55 +1,41 @@
-# MIA_Ether Portfolio
+# MIA_Ether — Personal Universe, Blog & Redacted Resume Studio
 
-Personal developer homepage for **MIA_Ether** — Big Data Student · AI Explorer · Creative Developer.
+Live at **[https://mia03ther.github.io](https://mia03ther.github.io)**
 
-**Live**: [https://mia03ther.github.io](https://mia03ther.github.io)
+Pure static HTML + CSS + Vanilla JS (zero build step, ready for GitHub Pages).
 
-## Design Philosophy
+## Highlights
 
-Not a student blog.  
-A living growth archive of a young Builder in the AI era.
-
-Inspired by Linear, Vercel, Apple Developer, and GitHub.
+- **Dual-Temperament Contrast Aesthetic**:
+  - **Daylight (`[data-theme="light"]`)**: Engineering blueprint grid, clean paper tones, high-contrast ink typography.
+  - **Nocturne (`[data-theme="dark"]`)**: Guangzhou monsoon rain streaks canvas, neon crimson accents, and a floating crimson vinyl totem.
+- **9-Language i18n**: Complete translations across `en`, `zh`, `ru`, `it`, `es`, `ja`, `pt`, `ko`, `fr`.
+- **Native Markdown Blog (`blog.html` & `post.html`)**:
+  1. Add a `.md` file under `posts/`
+  2. Register its metadata in `posts/index.json`
+  3. `git push` — homepage, archive search/filters, TOC, and interactive terminal (`blog` / `read <slug>`) update automatically.
+- **Redacted Portfolio & Encrypted Resume Studio (`resume.html`)**:
+  - Public edition automatically masks sensitive entries with `[REDACTED]` black bars.
+  - Edit your full dossier inline in the browser, export a clean **A4 vector PDF** (`Export PDF`), and encrypt your private edition locally via **AES-256-GCM + PBKDF2** (`Encrypt & Save Vault` → save as `data/resume.vault.json`) so no sensitive personal details are exposed in plain text on GitHub.
 
 ## Structure
 
-```
+```text
 .
-├── index.html          # Semantic single-page portfolio
-├── css/styles.css      # Design system (dark, minimal, premium)
-├── js/main.js          # Micro-interactions
-├── favicon.svg
-├── robots.txt
-├── sitemap.xml
-└── README.md
+├── index.html          # Scroll-driven personal universe homepage
+├── blog.html           # Markdown blog archive with search & tag filters
+├── post.html           # Distraction-free Markdown reader with TOC
+├── resume.html         # Portfolio & editable dossier with vault unlock + PDF export
+├── css/styles.css      # Design system + @media print A4 PDF rules
+├── js/
+│   ├── i18n.js         # 9-language dictionary + redaction helpers
+│   ├── md.js           # Zero-dependency Markdown parser
+│   ├── main.js         # Scroll continuum, rain canvas, terminal, home sync
+│   ├── blog.js         # Archive & reader logic
+│   └── resume.js       # Inline CV editor, WebCrypto AES-256-GCM vault & PDF print
+├── data/
+│   └── resume.json     # Public redacted portfolio/CV dataset
+└── posts/
+    ├── index.json      # Post registry
+    └── *.md            # Markdown essays
 ```
-
-## Deploy to GitHub Pages
-
-### Option A — Use as `username.github.io` repo
-
-1. Create a new repository named `mia03ther.github.io` (or rename existing)
-2. Upload / push all files in this folder to the **root** of the repo
-3. Settings → Pages → Source: Deploy from a branch → `main` / root
-4. Wait 1–2 minutes → visit https://mia03ther.github.io
-
-### Option B — Keep existing repo + Actions / source folder
-
-If you prefer to keep the Gmeek / Jekyll setup for blog later, put these files in a `/docs` folder or a separate branch and set Pages source accordingly.
-
-## Next Steps (recommended)
-
-- [ ] Add real project screenshots (place in `/assets`)
-- [ ] Write first technical post (or link to GitHub Discussions / Notion)
-- [ ] Add Open Graph image (`assets/og-image.png` 1200×630)
-- [ ] Connect custom domain (optional)
-- [ ] Add RSS feed when blog is ready
-
-## Stack
-
-Pure static HTML + CSS + vanilla JS.  
-Zero build step. Zero dependencies. Perfect for GitHub Pages.
-
----
-
-Built for the next 3 years of growth.
