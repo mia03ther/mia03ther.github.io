@@ -234,9 +234,10 @@
       `).join("");
 
       const roadHtml = (activeData.roadmap || []).map((rm) => `
-        <div class="roadmap-row">
-          <span class="roadmap-year mono">${esc(rm.period || "")}</span>
-          <p class="roadmap-text">${renderTextWithRedaction(getField(rm.detail, lang))}</p>
+        <div class="tabular-row">
+          <span class="tabular-left">${esc(rm.period || "")}</span>
+          <span class="tabular-title">${renderTextWithRedaction(getField(rm.detail, lang))}</span>
+          <span class="tabular-right"></span>
         </div>
       `).join("");
 
@@ -276,7 +277,7 @@
 
         <section class="cv-section">
           <div class="cv-sec-head"><h2 class="cv-sec-title">${esc(t.resumeSecRoadmap)}</h2></div>
-          <div class="roadmap-list">${roadHtml}</div>
+          <div class="tabular-list">${roadHtml}</div>
         </section>
       `;
 
@@ -614,7 +615,7 @@
   // ========== Boot ==========
   async function boot() {
     try {
-      const res = await fetch("data/resume.json");
+      const res = await fetch("data/resume.json", { cache: "no-cache" });
       if (res.ok) publicData = await res.json();
     } catch { /* fallback below */ }
 
@@ -643,7 +644,7 @@
     }
 
     try {
-      const vRes = await fetch("data/resume.vault.json");
+      const vRes = await fetch("data/resume.vault.json", { cache: "no-cache" });
       if (vRes.ok) {
         const parsedVault = await vRes.json();
         if (parsedVault && parsedVault.salt && parsedVault.iv && parsedVault.data) {

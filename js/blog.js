@@ -1,6 +1,6 @@
 /**
  * Native Markdown Blog Controller
- * Powers blog.html (search, tag filtering) & post.html (markdown render, TOC, prev/next)
+ * Powers blog.html (tabular year-grouped list, search, tags) & post.html (prose + TOC)
  */
 (() => {
   "use strict";
@@ -15,12 +15,22 @@
 
   async function loadIndex() {
     try {
-      const res = await fetch("posts/index.json");
+      const res = await fetch("posts/index.json", { cache: "no-cache" });
       if (!res.ok) return [];
       return await res.json();
     } catch {
       return [];
     }
+  }
+
+  function formatYear(dateStr) {
+    return dateStr ? String(dateStr).slice(0, 4) : "";
+  }
+
+  function formatMonthDay(dateStr) {
+    if (!dateStr) return "";
+    const parts = String(dateStr).split("-");
+    return parts.length >= 3 ? `${parts[1]}/${parts[2]}` : dateStr;
   }
 
   // ===== Blog Archive (blog.html) =====
@@ -66,27 +76,22 @@
       });
 
       if (!filtered.length) {
-        listEl.innerHTML = `<p class="writing-empty mono">${i18n.escapeHtml(t.blogNoResults)}</p>`;
+        listEl.innerHTML = `<p class="editorial-p" style="padding:18px 0">${i18n.escapeHtml(t.blogNoResults)}</p>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map((p, idx) => {
+      let prevYear = "";
+      listEl.innerHTML = filtered.map((p) => {
+        const y = formatYear(p.date);
+        const showYear = y !== prevYear;
+        prevYear = y;
         const title = i18n.escapeHtml(i18n.getPostText(p.title, lang));
-        const summary = i18n.escapeHtml(i18n.getPostText(p.summary, lang));
-        const dateText = i18n.escapeHtml(i18n.formatDate(p.date, lang));
-        const tagsHtml = (p.tags || []).map((tg) => `<span class="writing-tag">#${i18n.escapeHtml(tg)}</span>`).join(" ");
-        const mins = Number(p.readingMinutes) || 3;
+        const mdDate = i18n.escapeHtml(formatMonthDay(p.date));
         return `
-          <a class="writing-item${idx === 0 && activeTag === "ALL" && !q ? " featured" : ""}" href="post.html?slug=${encodeURIComponent(p.slug)}">
-            <div class="writing-meta mono">
-              ${tagsHtml}
-              <span>·</span>
-              <span>${dateText}</span>
-              <span>·</span>
-              <span>${mins} ${i18n.escapeHtml(t.writingMinRead)}</span>
-            </div>
-            <h2 class="writing-item-title">${title}</h2>
-            <p class="writing-summary">${summary}</p>
+          <a class="tabular-row" href="post.html?slug=${encodeURIComponent(p.slug)}">
+            <span class="tabular-left">${showYear ? i18n.escapeHtml(y) : ""}</span>
+            <span class="tabular-title">${title}</span>
+            <span class="tabular-right">${mdDate}</span>
           </a>
         `;
       }).join("");
@@ -135,18 +140,17 @@
       const title = i18n.getPostText(meta.title, lang);
       document.title = `${title} — MIA_Ether`;
       const dateText = i18n.formatDate(meta.date, lang);
-      const tags = (meta.tags || []).map((tg) => `<span class="writing-tag">#${i18n.escapeHtml(tg)}</span>`).join(" ");
+      const tags = (meta.tags || []).map((tg) => `<span>#${i18n.escapeHtml(tg)}</span>`).join(" ");
       const mins = Number(meta.readingMinutes) || 3;
 
       headerEl.innerHTML = `
-        <div class="writing-meta mono">
-          ${tags}
-          <span>·</span>
+        <h1 class="post-title">${i18n.escapeHtml(title)}</h1>
+        <div class="post-meta-line">
           <span>${i18n.escapeHtml(dateText)}</span>
           <span>·</span>
           <span>${mins} ${i18n.escapeHtml(t.writingMinRead)}</span>
+          ${tags ? `<span>·</span>${tags}` : ""}
         </div>
-        <h1 class="post-title">${i18n.escapeHtml(title)}</h1>
       `;
 
       const idx = posts.findIndex((p) => p.slug === meta.slug);
@@ -154,15 +158,15 @@
         const prev = posts[idx + 1];
         const next = posts[idx - 1];
         pagerEl.innerHTML = `
-          <div>${prev ? `<a class="pager-link mono" href="post.html?slug=${encodeURIComponent(prev.slug)}">${i18n.escapeHtml(t.postPrev)}: ${i18n.escapeHtml(i18n.getPostText(prev.title, lang))}</a>` : ""}</div>
-          <div>${next ? `<a class="pager-link mono" href="post.html?slug=${encodeURIComponent(next.slug)}">${i18n.escapeHtml(i18n.getPostText(next.title, lang))} : ${i18n.escapeHtml(t.postNext)}</a>` : ""}</div>
+          <div>${prev ? `<a class="pager-link mono" href="post.html?slug=${encodeURIComponent(prev.slug)}">${i18n.escapeHtml(t.postPrev)} · ${i18n.escapeHtml(i18n.getPostText(prev.title, lang))}</a>` : ""}</div>
+          <div>${next ? `<a class="pager-link mono" href="post.html?slug=${encodeURIComponent(next.slug)}">${i18n.escapeHtml(i18n.getPostText(next.title, lang))} · ${i18n.escapeHtml(t.postNext)}</a>` : ""}</div>
         `;
       }
     }
 
     if (!slug) {
       const t = i18n.dict[i18n.getLang()] || i18n.dict.en;
-      contentEl.innerHTML = `<p class="writing-empty">${i18n.escapeHtml(t.postNotFound)}</p>`;
+      contentEl.innerHTML = `<p class="editorial-p">${i18n.escapeHtml(t.postNotFound)}</p>`;
       return;
     }
 
@@ -170,7 +174,7 @@
     renderMetaAndPager(meta);
 
     try {
-      const res = await fetch(`posts/${encodeURIComponent(slug)}.md`);
+      const res = await fetch(`posts/${encodeURIComponent(slug)}.md`, { cache: "no-cache" });
       if (!res.ok) throw new Error("Not found");
       const rawMd = await res.text();
       const parsed = md.parseMarkdown(rawMd);
@@ -189,7 +193,7 @@
       }
     } catch {
       const t = i18n.dict[i18n.getLang()] || i18n.dict.en;
-      contentEl.innerHTML = `<p class="writing-empty">${i18n.escapeHtml(t.postNotFound)}</p>`;
+      contentEl.innerHTML = `<p class="editorial-p">${i18n.escapeHtml(t.postNotFound)}</p>`;
     }
 
     window.addEventListener("mia:langchange", () => renderMetaAndPager(meta));

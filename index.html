@@ -3,431 +3,244 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MIA_Ether — Learning to build software and AI applications</title>
-  <meta name="description" content="Based in Guangzhou. Learning to build software and AI applications from the ground up, in public." />
+  <title>MIA_Ether</title>
+  <meta name="description" content="Based in Guangzhou. Rebuilding programming fundamentals from the ground up — AI applications, backend systems, and data." />
   <meta name="author" content="MIA_Ether" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://mia03ther.github.io/" />
-  <meta property="og:title" content="MIA_Ether — Learning to build software and AI applications" />
+  <meta property="og:title" content="MIA_Ether" />
   <meta property="og:description" content="Based in Guangzhou. Learning to build software and AI applications from the ground up, in public." />
   <meta property="og:site_name" content="MIA_Ether" />
-  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:card" content="summary" />
   <meta name="twitter:site" content="@MIA03ther" />
-  <meta name="twitter:creator" content="@MIA03ther" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,500;1,700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=LXGW+WenKai:wght@400;700&family=Playfair+Display:ital,wght@0,500;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- Subtle analog paper/film grain -->
-  <svg class="noise-overlay" aria-hidden="true">
-    <filter id="noiseFilter">
-      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
-    </filter>
-    <rect width="100%" height="100%" filter="url(#noiseFilter)" />
-  </svg>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#main">Skip</a>
 
-  <!-- Continuous Atmospheric Stage (pure gradients, rain/dust canvas, clean parallax companion) -->
-  <div class="world-stage" id="worldStage" aria-hidden="true">
-    <div class="world-sky sky-base"></div>
-    <div class="world-sky sky-mid"></div>
-    <div class="world-sky sky-end"></div>
-    <div class="blueprint-grid"></div>
-    <canvas id="particleCanvas"></canvas>
-    <div class="water-reflection"></div>
-  </div>
-
-  <!-- Signature Pop-Art Contrast Companion: Minimal Floating Crimson Vinyl Disc -->
-  <a href="https://music.163.com/#/user/home?id=13872715631" target="_blank" rel="noopener" class="vinyl-totem" id="vinylTotem" aria-label="NetEase Music" title="NetEase Music · Late-night frequency">
-    <span class="vinyl-disc">
-      <span class="vinyl-grooves"></span>
-      <span class="vinyl-label"></span>
-    </span>
-    <span class="vinyl-arm"></span>
-    <span class="vinyl-caption mono" data-i18n="vinylNote">Late-night coding frequency · NetEase Music</span>
-  </a>
-
-  <!-- Top Scroll Progress -->
-  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-
-  <!-- Minimal Right-Edge Chapter Rail -->
-  <nav class="scene-rail" id="sceneRail" aria-label="Section index">
-    <a href="#hero" class="rail-node active" data-scene="hero" aria-label="Top">
-      <span class="rail-dot"></span><span class="rail-label mono">00</span>
-    </a>
-    <a href="#about" class="rail-node" data-scene="about" aria-label="About">
-      <span class="rail-dot"></span><span class="rail-label mono" data-i18n="navAbout">About</span>
-    </a>
-    <a href="#now" class="rail-node" data-scene="now" aria-label="Now">
-      <span class="rail-dot"></span><span class="rail-label mono" data-i18n="navNow">Now</span>
-    </a>
-    <a href="#roadmap" class="rail-node" data-scene="roadmap" aria-label="Roadmap">
-      <span class="rail-dot"></span><span class="rail-label mono" data-i18n="navRoadmap">Roadmap</span>
-    </a>
-    <a href="#projects" class="rail-node" data-scene="projects" aria-label="Projects">
-      <span class="rail-dot"></span><span class="rail-label mono" data-i18n="navProjects">Projects</span>
-    </a>
-    <a href="#writing" class="rail-node" data-scene="writing" aria-label="Writing">
-      <span class="rail-dot"></span><span class="rail-label mono" data-i18n="navWriting">Writing</span>
-    </a>
-    <a href="#agentlab" class="rail-node" data-scene="agentlab" aria-label="How I use AI">
-      <span class="rail-dot"></span><span class="rail-label mono" data-i18n="navLab">How I use AI</span>
-    </a>
-    <a href="#contact" class="rail-node" data-scene="contact" aria-label="Contact">
-      <span class="rail-dot"></span><span class="rail-label mono" data-i18n="contactTitle">Contact</span>
-    </a>
-  </nav>
-
-  <!-- Custom cursor -->
-  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
-  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
-
-  <a class="skip-link" href="#main">Skip to content</a>
-
-  <!-- ===== HEADER ===== -->
   <header class="site-header" id="siteHeader">
-    <nav class="nav container" aria-label="Primary">
+    <nav class="nav wrap-wide" aria-label="Primary">
       <a class="logo" href="#hero" aria-label="MIA_Ether home">
-        <span class="logo-mark" aria-hidden="true">M</span>
-        <span class="logo-text">MIA_Ether</span>
+        <span class="logo-mark" aria-hidden="true">m.</span>
       </a>
-      <ul class="nav-links" id="navLinks">
-        <li><a href="#about" data-i18n="navAbout">About</a></li>
-        <li><a href="#now" data-i18n="navNow">Now</a></li>
-        <li><a href="#roadmap" data-i18n="navRoadmap">Roadmap</a></li>
-        <li><a href="#projects" data-i18n="navProjects">Projects</a></li>
-        <li><a href="blog.html" data-i18n="navWriting">Writing</a></li>
-        <li><a href="resume.html" data-i18n="navResume">Resume</a></li>
-        <li><a href="#agentlab" data-i18n="navLab">How I use AI</a></li>
-        <li><a href="https://github.com/mia03ther" target="_blank" rel="noopener" class="nav-external" data-i18n="navGitHub">GitHub</a></li>
-      </ul>
-      <div class="nav-right">
-        <button class="icon-btn" id="langToggle" aria-label="Language" aria-haspopup="listbox" aria-expanded="false">
-          <span class="mono" id="langLabel">EN</span>
-        </button>
-        <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Theme">
-          <span class="icon-sun" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-          </span>
-          <span class="icon-moon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          </span>
-        </button>
-        <button class="icon-btn" id="termBtn" aria-label="Terminal" title="Terminal">
-          <span class="mono" style="font-size:0.72rem">&gt;_</span>
-        </button>
-        <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
-          <span></span><span></span><span></span>
-        </button>
+      <div class="nav-right-group">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="blog.html" data-i18n="navWriting">Writing</a></li>
+          <li><a href="#projects" data-i18n="navProjects">Projects</a></li>
+          <li><a href="resume.html" data-i18n="navResume">Resume</a></li>
+          <li><a href="https://github.com/mia03ther" target="_blank" rel="noopener" data-i18n="navGitHub">GitHub</a></li>
+        </ul>
+        <div class="nav-controls">
+          <div class="lang-wrap">
+            <button class="icon-btn" id="langToggle" aria-label="Language" aria-haspopup="listbox" aria-expanded="false">
+              <span class="mono" id="langLabel">EN</span>
+            </button>
+            <div class="lang-panel" id="langPanel" hidden>
+              <div class="lang-panel-inner">
+                <button class="lang-option" data-lang="en">English</button>
+                <button class="lang-option" data-lang="zh">简体中文</button>
+                <button class="lang-option" data-lang="ru">Русский</button>
+                <button class="lang-option" data-lang="it">Italiano</button>
+                <button class="lang-option" data-lang="es">Español</button>
+                <button class="lang-option" data-lang="ja">日本語</button>
+                <button class="lang-option" data-lang="pt">Português</button>
+                <button class="lang-option" data-lang="ko">한국어</button>
+                <button class="lang-option" data-lang="fr">Français</button>
+              </div>
+            </div>
+          </div>
+          <button class="icon-btn" id="themeToggle" aria-label="Theme">
+            <span class="icon-sun" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            </span>
+            <span class="icon-moon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </span>
+          </button>
+          <button class="icon-btn" id="termBtn" aria-label="Terminal" title="Terminal">
+            <span class="mono" style="font-size:0.74rem">&gt;_</span>
+          </button>
+          <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
       </div>
     </nav>
-
-    <div class="lang-panel" id="langPanel" hidden>
-      <div class="lang-panel-inner">
-        <button class="lang-option" data-lang="en">English</button>
-        <button class="lang-option" data-lang="zh">简体中文</button>
-        <button class="lang-option" data-lang="ru">Русский</button>
-        <button class="lang-option" data-lang="it">Italiano</button>
-        <button class="lang-option" data-lang="es">Español</button>
-        <button class="lang-option" data-lang="ja">日本語</button>
-        <button class="lang-option" data-lang="pt">Português</button>
-        <button class="lang-option" data-lang="ko">한국어</button>
-        <button class="lang-option" data-lang="fr">Français</button>
-      </div>
-    </div>
   </header>
 
-  <!-- ===== MAIN ===== -->
-  <main id="main">
-
-    <!-- HERO -->
-    <section class="scene scene-hero" id="hero" aria-labelledby="heroTitle">
-      <div class="container hero-inner">
-        <div class="hero-meta-bar mono">
-          <span class="hero-kicker" data-i18n="heroKicker">23.13°N · GUANGZHOU</span>
-          <span class="meta-sep">/</span>
-          <span class="hero-mood" id="heroMoodLabel" data-i18n="heroMoodNight">NOCTURNE // Monsoon &amp; Vinyl</span>
-        </div>
-
-        <p class="typewriter-line">
-          <span id="typewriterText"></span><span class="typewriter-caret" aria-hidden="true">|</span>
-        </p>
-
-        <h1 class="hero-title" id="heroTitle">
-          <span class="title-code">MIA_</span><span class="title-ether">Ether</span>
-        </h1>
-
-        <p class="hero-tagline mono" data-i18n="heroTagline">Software · AI applications · Data</p>
-        <p class="hero-sub" data-i18n="heroSub">Builder in progress · Redacted edition</p>
-
-        <div class="hero-actions">
-          <a href="#about" class="hand-btn hand-btn-primary">
-            <span data-i18n="heroCtaExplore">Explore</span>
-            <span aria-hidden="true">↓</span>
-          </a>
-          <a href="resume.html" class="hand-btn hand-btn-ghost" data-i18n="heroCtaResume">Portfolio &amp; CV</a>
-          <a href="blog.html" class="hand-btn hand-btn-ghost" data-i18n="heroCtaBlog">Blog</a>
-          <a href="https://github.com/mia03ther" target="_blank" rel="noopener" class="hand-btn hand-btn-ghost" data-i18n="heroCtaGithub">GitHub</a>
-        </div>
+  <main id="main" class="home-main wrap">
+    <!-- INTRO -->
+    <section class="intro-section stagger-in" id="hero" style="--i:0" aria-labelledby="heroTitle">
+      <div class="intro-header">
+        <h1 class="intro-name" id="heroTitle">MIA_Ether</h1>
+        <span class="intro-status mono">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span data-i18n="introStatus">Guangzhou · 23.13°N</span>
+        </span>
       </div>
-
-      <a href="#about" class="scroll-indicator" aria-label="Scroll down">
-        <span class="scroll-line" aria-hidden="true"></span>
-        <span class="scroll-text mono" data-i18n="scrollCue">SCROLL TO DESCEND</span>
-      </a>
-    </section>
-
-    <!-- 01 ABOUT -->
-    <section class="scene section" id="about" aria-labelledby="aboutTitle">
-      <div class="container">
-        <div class="section-header reveal-up">
-          <span class="section-tag mono" data-i18n="sceneAboutTag">01 // BLUEPRINT VS PULSE</span>
-          <h2 class="section-title" id="aboutTitle" data-i18n="aboutTitle">About</h2>
-        </div>
-
-        <div class="about-layout">
-          <div class="about-prose reveal-up">
-            <div class="about-lead-row">
-              <p class="about-lead" data-i18n="aboutLead">Who is MIA_Ether</p>
-              <span class="contrast-sticker" data-i18n="aboutMarginNote">listening to rain &amp; writing Python</span>
-            </div>
-            <p class="about-body" data-i18n="aboutP1" data-redact-rich>I study <a href="resume.html" class="redacted-bar"><span style="width:14ch"></span></a> at <a href="resume.html" class="redacted-bar"><span style="width:18ch"></span></a> (<a href="resume.html" class="redacted-bar"><span style="width:10ch"></span></a>). Right now I am rebuilding my programming fundamentals, so that I can understand and review every line I ship. I am most interested in AI applications, backend systems and data.</p>
-          </div>
-
-          <div class="identity-list reveal-up" style="--delay: 1">
-            <div class="identity-row">
-              <span class="identity-idx mono">01</span>
-              <div class="identity-main">
-                <span class="identity-name" data-i18n="identityAI">AI applications</span>
-                <span class="identity-note" data-i18n="identityAINote">Products built on top of models</span>
-              </div>
-            </div>
-            <div class="identity-row">
-              <span class="identity-idx mono">02</span>
-              <div class="identity-main">
-                <span class="identity-name" data-i18n="identityBackend">Backend</span>
-                <span class="identity-note" data-i18n="identityBackendNote">Servers, APIs, databases</span>
-              </div>
-            </div>
-            <div class="identity-row">
-              <span class="identity-idx mono">03</span>
-              <div class="identity-main">
-                <span class="identity-name" data-i18n="identityData">Data</span>
-                <span class="identity-note" data-i18n="identityDataNote">Collecting, cleaning, analysing</span>
-              </div>
-            </div>
-          </div>
-        </div>
+      <p class="intro-lead">
+        <span class="serif-italic" data-i18n="introItalic">Engineering clarity, quiet after midnight.</span>
+        <span data-i18n="introRest">Undergraduate rebuilding programming fundamentals from the ground up — writing every line myself, in public.</span>
+      </p>
+      <p class="intro-bio" data-i18n="introBio">Interested in AI applications, backend systems, and data. Off-hours spent listening to music and wandering between code and city rain.</p>
+      <div class="intro-chips">
+        <span data-i18n="chipFocus">Focus</span>
+        <a href="#projects" class="inline-chip">AI applications</a>
+        <a href="#projects" class="inline-chip">Backend</a>
+        <a href="#projects" class="inline-chip">Data</a>
+        <span data-i18n="chipStudy">Now</span>
+        <a href="#now" class="inline-chip">CS50P</a>
+        <span data-i18n="chipMusic">Headphones</span>
+        <a href="https://music.163.com/#/user/home?id=13872715631" target="_blank" rel="noopener" class="inline-chip">NetEase Music <span class="ext-arrow">↗</span></a>
       </div>
     </section>
 
-    <!-- 02 NOW -->
-    <section class="scene section" id="now" aria-labelledby="nowTitle">
-      <div class="container">
-        <div class="section-header reveal-up">
-          <span class="section-tag mono" data-i18n="sceneNowTag">02 // ACTIVE COORDINATES</span>
-          <h2 class="section-title" id="nowTitle" data-i18n="nowTitle">Now · October 2026</h2>
-        </div>
-
-        <div class="now-quote reveal-up">
-          <div class="now-beacon-row">
-            <span class="now-pulse" aria-hidden="true"></span>
-            <span class="mono now-beacon-label" data-i18n="nowBeacon">ACTIVE ORBIT // CS50P</span>
-            <span class="contrast-sticker small" data-i18n="nowSticker">no shortcuts · line by line</span>
-          </div>
-          <p data-i18n="nowItem1">Working through Harvard's CS50P, one problem set a week, writing the code myself.</p>
-          <p data-i18n="nowItem2">Next: CS61A, then data structures and algorithms.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 03 ROADMAP -->
-    <section class="scene section" id="roadmap" aria-labelledby="roadmapTitle">
-      <div class="container">
-        <div class="section-header reveal-up">
-          <span class="section-tag mono" data-i18n="sceneRoadmapTag">03 // TRAJECTORY ARC</span>
-          <h2 class="section-title" id="roadmapTitle" data-i18n="roadmapTitle">Roadmap</h2>
-        </div>
-
-        <div class="roadmap-list reveal-up">
-          <div class="roadmap-row active-step">
-            <span class="roadmap-year mono">2026–27</span>
-            <p class="roadmap-text" data-i18n="roadmap1">2026–27 · Fundamentals: CS50P, then CS61A, writing my own code.</p>
-          </div>
-          <div class="roadmap-row">
-            <span class="roadmap-year mono">2027–28</span>
-            <p class="roadmap-text" data-i18n="roadmap2">2027–28 · CS core: data structures and algorithms, and a first project with real users.</p>
-          </div>
-          <div class="roadmap-row">
-            <span class="roadmap-year mono">2028–29</span>
-            <p class="roadmap-text" data-i18n="roadmap3">2028–29 · Specialize: AI applications or data engineering, plus internships.</p>
-          </div>
-          <div class="roadmap-row">
-            <span class="roadmap-year mono">2029–30</span>
-            <p class="roadmap-text" data-i18n="roadmap4">2029–30 · Ship: graduate with work I can explain line by line.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 04 PROJECTS -->
-    <section class="scene section" id="projects" aria-labelledby="projectsTitle">
-      <div class="container">
-        <div class="section-header-split reveal-up">
+    <!-- 3-COLUMN BORDERLESS INDEX (paco.me style) -->
+    <section class="index-columns stagger-in" id="projects" style="--i:1" aria-label="Index">
+      <div id="now">
+        <h2 class="col-heading" data-i18n="colBuilding">Building</h2>
+        <div class="col-stack">
           <div>
-            <span class="section-tag mono" data-i18n="sceneProjectsTag">04 // PORTFOLIO &amp; BUILDS</span>
-            <h2 class="section-title" id="projectsTitle" data-i18n="projectsTitle">Projects</h2>
+            <a href="#roadmap" class="col-item-title"><span data-i18n="nowCs50Title">CS50P</span></a>
+            <p class="col-item-desc" data-i18n="nowCs50Desc">One problem set a week, hand-written line by line.</p>
           </div>
-          <a href="resume.html" class="editorial-link mono" data-i18n="projectsFullResume">Open Portfolio &amp; Redacted CV (Unlock / PDF) →</a>
-        </div>
-
-        <div class="project-grid" id="projectGrid">
-          <article class="project-card editorial-card reveal-up">
-            <div class="project-top">
-              <h3 class="project-title">
-                <a href="https://github.com/Ali-Adel-Nour/Arbitra" target="_blank" rel="noopener">Arbitra</a>
-              </h3>
-              <span class="project-arrow mono" aria-hidden="true">↗</span>
-            </div>
-            <p class="project-desc" data-i18n="projectArbitraDesc">AI-operated escrow court and reputation protocol.</p>
-            <div class="project-meta mono">
-              <span data-i18n="projectArbitraRole">Role: contributor</span>
-            </div>
-          </article>
-          <!-- TODO: 写清楚我自己负责的部分 -->
-        </div>
-      </div>
-    </section>
-
-    <!-- 05 WRITING (Recent Blog Posts fed by posts/index.json) -->
-    <section class="scene section" id="writing" aria-labelledby="writingTitle">
-      <div class="container">
-        <div class="section-header-split reveal-up">
           <div>
-            <span class="section-tag mono" data-i18n="sceneWritingTag">05 // FIELD NOTES &amp; ESSAYS</span>
-            <h2 class="section-title" id="writingTitle" data-i18n="writingTitle">Recent Writing</h2>
+            <a href="#roadmap" class="col-item-title"><span data-i18n="nowCs61Title">CS61A Next</span></a>
+            <p class="col-item-desc" data-i18n="nowCs61Desc">Moving toward structure, abstraction, and algorithms.</p>
           </div>
-          <a href="blog.html" class="editorial-link mono" data-i18n="writingAll">All posts →</a>
-        </div>
-        <p class="section-desc reveal-up" data-i18n="writingDesc">Notes on learning from scratch, engineering discipline, and late-night thoughts in Guangzhou.</p>
-
-        <div class="writing-list reveal-up" id="recentPostsList">
-          <!-- Populated dynamically from posts/index.json -->
+          <div>
+            <a href="#agentlab" class="col-item-title"><span data-i18n="nowAiTitle">AI Loop</span></a>
+            <p class="col-item-desc" data-i18n="nowAiDesc">Research → Plan → Code → Test → Review → Iterate.</p>
+          </div>
         </div>
       </div>
-    </section>
 
-    <!-- 06 HOW I USE AI -->
-    <section class="scene section" id="agentlab" aria-labelledby="labTitle">
-      <div class="container">
-        <div class="section-header reveal-up">
-          <span class="section-tag mono" data-i18n="sceneLabTag">06 // DISCIPLINE LOOP</span>
-          <h2 class="section-title" id="labTitle" data-i18n="labTitle">How I use AI</h2>
+      <div>
+        <h2 class="col-heading" data-i18n="colProjects">Projects</h2>
+        <div class="col-stack" id="homeProjectsCol">
+          <div>
+            <a href="https://github.com/Ali-Adel-Nour/Arbitra" target="_blank" rel="noopener" class="col-item-title"><span>Arbitra</span><span class="ext-arrow">↗</span></a>
+            <p class="col-item-desc" data-i18n="projArbitraDesc">AI-operated escrow court and reputation protocol.</p>
+          </div>
+          <div>
+            <a href="https://github.com/mia03ther/campus-toolkit" target="_blank" rel="noopener" class="col-item-title"><span>Campus Toolkit</span><span class="ext-arrow">↗</span></a>
+            <p class="col-item-desc" data-i18n="projToolkitDesc">Utilities and workflow baseline for daily coursework.</p>
+          </div>
+          <div>
+            <a href="resume.html" class="col-item-title"><span data-i18n="projDossierTitle">Portfolio &amp; CV</span></a>
+            <p class="col-item-desc" data-i18n="projDossierDesc">Editable dossier with passcode unlock and A4 PDF export.</p>
+          </div>
         </div>
-        <p class="section-desc reveal-up" data-i18n="labDesc">I use AI tools for research, planning and review. During this learning phase, I write and explain my own code first.</p>
+      </div>
 
-        <div class="workflow reveal-up" role="list" aria-label="Agent workflow">
-          <div class="workflow-node" role="listitem">
-            <span class="workflow-index mono">01</span>
-            <span class="workflow-name" data-i18n="wfResearch">Research</span>
-          </div>
-          <span class="workflow-arrow mono" aria-hidden="true">→</span>
-          <div class="workflow-node" role="listitem">
-            <span class="workflow-index mono">02</span>
-            <span class="workflow-name" data-i18n="wfPlan">Plan</span>
-          </div>
-          <span class="workflow-arrow mono" aria-hidden="true">→</span>
-          <div class="workflow-node" role="listitem">
-            <span class="workflow-index mono">03</span>
-            <span class="workflow-name" data-i18n="wfCode">Code</span>
-          </div>
-          <span class="workflow-arrow mono" aria-hidden="true">→</span>
-          <div class="workflow-node" role="listitem">
-            <span class="workflow-index mono">04</span>
-            <span class="workflow-name" data-i18n="wfTest">Test</span>
-          </div>
-          <span class="workflow-arrow mono" aria-hidden="true">→</span>
-          <div class="workflow-node" role="listitem">
-            <span class="workflow-index mono">05</span>
-            <span class="workflow-name" data-i18n="wfReview">Review</span>
-          </div>
-          <span class="workflow-arrow mono" aria-hidden="true">→</span>
-          <div class="workflow-node" role="listitem">
-            <span class="workflow-index mono">06</span>
-            <span class="workflow-name" data-i18n="wfIterate">Iterate</span>
+      <div>
+        <h2 class="col-heading" data-i18n="colWriting">Writing</h2>
+        <div class="col-stack" id="homeWritingCol">
+          <div>
+            <a href="blog.html" class="col-item-title"><span data-i18n="writingAllTitle">All writing</span></a>
+            <p class="col-item-desc" data-i18n="writingAllDesc">Field notes on learning, discipline, and late nights.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 07 CONTACT -->
-    <section class="scene section scene-contact" id="contact" aria-labelledby="contactTitle">
-      <div class="container">
-        <div class="section-header reveal-up">
-          <span class="section-tag mono" data-i18n="sceneContactTag">07 // OBSERVATORY TRANSMITTER</span>
-          <h2 class="section-title" id="contactTitle" data-i18n="contactTitle">Contact</h2>
-        </div>
-        <p class="section-desc reveal-up" data-i18n="contactDesc">Connect across the web.</p>
+    <!-- ABOUT (Naturally redacted) -->
+    <section class="editorial-section stagger-in" id="about" style="--i:2" aria-labelledby="aboutTitle">
+      <h2 class="sec-title" id="aboutTitle" data-i18n="secAbout">About</h2>
+      <p class="editorial-p" data-i18n="aboutP1">I am studying in Guangzhou (Class of 2030). Instead of rushing straight to frameworks or generated boilerplate, I am deliberately rebuilding my CS foundations so that I can reason about every line I ship.</p>
+      <p class="editorial-p">
+        <span data-i18n="aboutP2">Academic details are masked in the public view — visitors with a passcode can decrypt the full dossier in</span>
+        <a href="resume.html" class="prose-link" data-i18n="aboutDossierLink">Resume &amp; Archive</a>.
+      </p>
+    </section>
 
-        <div class="contact-grid reveal-up">
-          <a class="contact-card editorial-card" href="https://x.com/MIA03ther" target="_blank" rel="noopener">
-            <span class="contact-label mono">X</span>
-            <span class="contact-value">@MIA03ther</span>
-          </a>
-          <a class="contact-card editorial-card" href="https://github.com/mia03ther" target="_blank" rel="noopener">
-            <span class="contact-label mono">GITHUB</span>
-            <span class="contact-value">mia03ther</span>
-          </a>
-          <a class="contact-card editorial-card" href="mailto:mia03ther@gmail.com">
-            <span class="contact-label mono">EMAIL</span>
-            <span class="contact-value">mia03ther@gmail.com</span>
-          </a>
+    <!-- ROADMAP (Clean tabular list) -->
+    <section class="editorial-section stagger-in" id="roadmap" style="--i:3" aria-labelledby="roadmapTitle">
+      <h2 class="sec-title" id="roadmapTitle" data-i18n="secRoadmap">Roadmap</h2>
+      <div class="tabular-list">
+        <div class="tabular-row">
+          <span class="tabular-left">2026–27</span>
+          <span class="tabular-title" data-i18n="roadmap1">Fundamentals: CS50P, then CS61A, writing my own code.</span>
+          <span class="tabular-right"></span>
         </div>
+        <div class="tabular-row">
+          <span class="tabular-left">2027–28</span>
+          <span class="tabular-title" data-i18n="roadmap2">CS core: data structures and algorithms, and a first project with real users.</span>
+          <span class="tabular-right"></span>
+        </div>
+        <div class="tabular-row">
+          <span class="tabular-left">2028–29</span>
+          <span class="tabular-title" data-i18n="roadmap3">Specialize: AI applications or data engineering, plus internships.</span>
+          <span class="tabular-right"></span>
+        </div>
+        <div class="tabular-row">
+          <span class="tabular-left">2029–30</span>
+          <span class="tabular-title" data-i18n="roadmap4">Ship: graduate with work I can explain line by line.</span>
+          <span class="tabular-right"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECENT WRITING (Markdown blog feed) -->
+    <section class="editorial-section stagger-in" id="writing" style="--i:4" aria-labelledby="writingTitle">
+      <div class="sec-head-row">
+        <h2 class="sec-title" id="writingTitle" data-i18n="secWriting">Recent Writing</h2>
+        <a href="blog.html" class="sec-more" data-i18n="secAllPosts">All writing</a>
+      </div>
+      <div class="tabular-list" id="recentPostsList"></div>
+    </section>
+
+    <!-- HOW I USE AI -->
+    <section class="editorial-section stagger-in" id="agentlab" style="--i:5" aria-labelledby="labTitle">
+      <h2 class="sec-title" id="labTitle" data-i18n="secAi">How I use AI</h2>
+      <p class="editorial-p" data-i18n="labDesc">I use AI tools for research, planning and review. During this learning phase, I write and explain my own code first.</p>
+      <div class="workflow-inline mono" role="list" aria-label="Agent workflow">
+        <span class="wf-step" role="listitem" data-i18n="wfResearch">Research</span>
+        <span class="wf-sep" aria-hidden="true">→</span>
+        <span class="wf-step" role="listitem" data-i18n="wfPlan">Plan</span>
+        <span class="wf-sep" aria-hidden="true">→</span>
+        <span class="wf-step" role="listitem" data-i18n="wfCode">Code</span>
+        <span class="wf-sep" aria-hidden="true">→</span>
+        <span class="wf-step" role="listitem" data-i18n="wfTest">Test</span>
+        <span class="wf-sep" aria-hidden="true">→</span>
+        <span class="wf-step" role="listitem" data-i18n="wfReview">Review</span>
+        <span class="wf-sep" aria-hidden="true">→</span>
+        <span class="wf-step" role="listitem" data-i18n="wfIterate">Iterate</span>
+      </div>
+    </section>
+
+    <!-- CONNECT -->
+    <section class="editorial-section stagger-in" id="contact" style="--i:6" aria-labelledby="contactTitle">
+      <h2 class="sec-title" id="contactTitle" data-i18n="secConnect">Connect</h2>
+      <p class="editorial-p" data-i18n="connectNote">Reach me on X, GitHub, Bilibili, NetEase Music, or at mia03ther@gmail.com.</p>
+      <div class="connect-links">
+        <a href="https://x.com/MIA03ther" target="_blank" rel="noopener" class="prose-link">X (@MIA03ther)<span class="ext-arrow">↗</span></a>
+        <a href="https://github.com/mia03ther" target="_blank" rel="noopener" class="prose-link">GitHub<span class="ext-arrow">↗</span></a>
+        <a href="https://space.bilibili.com/451863946" target="_blank" rel="noopener" class="prose-link">Bilibili<span class="ext-arrow">↗</span></a>
+        <a href="https://music.163.com/#/user/home?id=13872715631" target="_blank" rel="noopener" class="prose-link">NetEase Music<span class="ext-arrow">↗</span></a>
+        <a href="mailto:mia03ther@gmail.com" class="prose-link">Email</a>
+      </div>
+      <div class="friends-inline">
+        <span data-i18n="friendsLabel">Friends:</span>
+        <a href="https://mtcopilot.xyz" target="_blank" rel="noopener" class="prose-link">Louisabcd<span class="ext-arrow">↗</span></a>
+        <a href="https://20090625.xyz/" target="_blank" rel="noopener" class="prose-link">Brock<span class="ext-arrow">↗</span></a>
       </div>
     </section>
   </main>
 
-  <!-- ===== FOOTER & CLEAR ENDING SEAL ===== -->
   <footer class="site-footer" aria-label="Site footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <span class="logo-mark" aria-hidden="true">M</span>
-        <span>MIA_Ether</span>
-      </div>
-      <p class="footer-copy mono" data-i18n="heroTagline">SOFTWARE · AI APPLICATIONS · DATA</p>
-      <div class="footer-links">
-        <a href="resume.html" data-i18n="navResume">Resume</a>
-        <a href="blog.html" data-i18n="navWriting">Writing</a>
-        <a href="https://x.com/MIA03ther" target="_blank" rel="noopener" aria-label="X">X</a>
-        <a href="https://github.com/mia03ther" target="_blank" rel="noopener" aria-label="GitHub">GitHub</a>
-        <a href="https://space.bilibili.com/451863946" target="_blank" rel="noopener" aria-label="Bilibili">Bilibili</a>
-        <a href="https://music.163.com/#/user/home?id=13872715631" target="_blank" rel="noopener" aria-label="NetEase Music">NetEase Music</a>
-        <a href="#contact" data-i18n="footerConnect">Connect</a>
-      </div>
-      <div class="footer-friends">
-        <span class="friends-label mono" data-i18n="friendsLabel">Friends</span>
-        <a href="https://mtcopilot.xyz" target="_blank" rel="noopener">Louisabcd</a>
-        <a href="https://20090625.xyz/" target="_blank" rel="noopener">Brock</a>
-      </div>
-
-      <div class="finale-seal">
-        <div class="finale-ornament" aria-hidden="true">
-          <span class="finale-line"></span>
-          <span class="finale-mark mono">FINIS</span>
-          <span class="finale-line"></span>
-        </div>
-        <p class="finale-title mono" data-i18n="finaleTitle">FINIS · 23.13°N ETHER OBSERVATORY</p>
-        <p class="finale-sub" data-i18n="finaleSub">You have reached the end of this scroll. Thank you for wandering through.</p>
-        <a href="#hero" class="hand-btn hand-btn-ghost finale-top-btn" data-i18n="backToTop">↑ Return to the Summit</a>
-      </div>
-
-      <p class="footer-note mono">© <span id="year"></span> MIA_Ether</p>
+    <div class="wrap footer-row">
+      <span class="mono">© <span id="year"></span> MIA_Ether · <span data-i18n="footerNote">Quiet craft · End of page.</span></span>
+      <a href="#hero" class="footer-back-top mono" data-i18n="backToTop">↑ Top</a>
     </div>
   </footer>
 
-  <!-- ===== TERMINAL ===== -->
+  <!-- Terminal Modal -->
   <div class="terminal-overlay" id="terminalOverlay" hidden>
     <div class="terminal-window" role="dialog" aria-modal="true" aria-label="Terminal">
       <div class="terminal-bar">

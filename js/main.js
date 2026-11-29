@@ -1,92 +1,29 @@
 /**
- * MIA_Ether — Blueprint // Monsoon Nocturne (v4)
- * Shared shell: Theme, 9-lang i18n sync, Typewriter, Scroll physics,
- * Rain/Dust canvas, Terminal emulator, Recent posts & Portfolio sync
+ * MIA_Ether — Quiet Craft Shell (v5)
+ * Subtle generative corner branches (antfu.me inspired), 9-lang i18n,
+ * theme toggle, terminal emulator, and dynamic index/writing sync.
  */
 (() => {
   "use strict";
 
   const root = document.documentElement;
   const $ = (s, el = document) => el.querySelector(s);
-  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const isTouch = matchMedia("(hover: none), (pointer: coarse)").matches;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const i18n = window.MIA_I18N;
 
   // ========== Footer Year ==========
   const yearEl = $("#year");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-  // ========== Typewriter (Dual-Temperament Day / Night) ==========
-  const typeEl = $("#typewriterText");
-  let activePhrases = [];
-  let twState = { idx: 0, char: 0, deleting: false, timer: null };
-
-  function getActivePhrases(t) {
-    const isLight = root.getAttribute("data-theme") === "light";
-    return (isLight ? t.phrasesDay : t.phrasesNight) || [];
-  }
-
-  function resetTypewriter(phrases) {
-    activePhrases = phrases && phrases.length ? phrases : ["23.13°N"];
-    clearTimeout(twState.timer);
-    twState = { idx: 0, char: 0, deleting: false, timer: null };
-    if (!typeEl) return;
-    if (reduceMotion) {
-      typeEl.textContent = activePhrases[0];
-      return;
-    }
-    tickTypewriter();
-  }
-
-  function tickTypewriter() {
-    if (!typeEl) return;
-    const phrase = activePhrases[twState.idx % activePhrases.length] || "";
-    if (!twState.deleting) {
-      twState.char++;
-      typeEl.textContent = phrase.slice(0, twState.char);
-      if (twState.char >= phrase.length) {
-        twState.deleting = true;
-        twState.timer = setTimeout(tickTypewriter, 2200);
-        return;
-      }
-      twState.timer = setTimeout(tickTypewriter, 48);
-    } else {
-      twState.char--;
-      typeEl.textContent = phrase.slice(0, twState.char);
-      if (twState.char <= 0) {
-        twState.deleting = false;
-        twState.idx++;
-        twState.timer = setTimeout(tickTypewriter, 360);
-        return;
-      }
-      twState.timer = setTimeout(tickTypewriter, 24);
-    }
-  }
-
-  // ========== Theme & Dual-Personality Sync ==========
+  // ========== Theme Toggle ==========
   const savedTheme = localStorage.getItem("mia-theme");
   const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
   root.setAttribute("data-theme", savedTheme || (prefersLight ? "light" : "dark"));
-
-  function syncThemeMood() {
-    const lang = i18n ? i18n.getLang() : "en";
-    const t = i18n?.dict[lang] || i18n?.dict.en;
-    const moodEl = $("#heroMoodLabel");
-    const isLight = root.getAttribute("data-theme") === "light";
-    if (moodEl && t) {
-      moodEl.setAttribute("data-i18n", isLight ? "heroMoodDay" : "heroMoodNight");
-      moodEl.textContent = isLight ? t.heroMoodDay : t.heroMoodNight;
-    }
-    if (t) resetTypewriter(getActivePhrases(t));
-  }
 
   function toggleTheme() {
     const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
     root.setAttribute("data-theme", next);
     localStorage.setItem("mia-theme", next);
-    syncThemeMood();
     window.dispatchEvent(new CustomEvent("mia:themechange", { detail: { theme: next } }));
   }
   $("#themeToggle")?.addEventListener("click", toggleTheme);
@@ -98,7 +35,6 @@
   function switchLanguage(code) {
     if (!i18n) return;
     i18n.applyLang(code, (appliedCode, t) => {
-      syncThemeMood();
       window.dispatchEvent(new CustomEvent("mia:langchange", { detail: { lang: appliedCode, dict: t } }));
     });
   }
@@ -123,81 +59,6 @@
   });
   if (i18n) switchLanguage(i18n.getLang());
 
-  // ========== Scroll Physics & Atmospheric Continuum ==========
-  const progressBar = $("#scrollProgress");
-  const header = $("#siteHeader");
-  const isHome = document.body.querySelector("main .scene-hero") != null;
-  const scenes = $$("main .scene");
-  const railNodes = $$(".rail-node");
-  const navAnchors = $$(".nav-links a[href^='#']");
-
-  let targetP = 0;
-  let currentP = 0;
-  let targetMx = 0;
-  let targetMy = 0;
-  let currentMx = 0;
-  let currentMy = 0;
-
-  function computeScrollTarget() {
-    const doc = document.documentElement;
-    const max = Math.max(1, doc.scrollHeight - doc.clientHeight);
-    targetP = clamp01(window.scrollY / max);
-    if (header && isHome) header.classList.toggle("solid", window.scrollY > 18);
-  }
-
-  function updateActiveScene() {
-    if (!scenes.length) return "top";
-    const midY = window.innerHeight * 0.42;
-    let currentId = scenes[0].id;
-    for (const sec of scenes) {
-      if (sec.getBoundingClientRect().top <= midY) currentId = sec.id;
-    }
-    railNodes.forEach((n) => n.classList.toggle("active", n.getAttribute("data-scene") === currentId));
-    navAnchors.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${currentId}`));
-    return currentId;
-  }
-
-  function stepScrollPhysics() {
-    if (reduceMotion) {
-      currentP = targetP;
-      currentMx = 0;
-      currentMy = 0;
-    } else {
-      currentP += (targetP - currentP) * 0.14;
-      currentMx += (targetMx - currentMx) * 0.1;
-      currentMy += (targetMy - currentMy) * 0.1;
-    }
-
-    const pMid = clamp01((currentP - 0.18) / 0.36);
-    const pEnd = clamp01((currentP - 0.62) / 0.35);
-
-    root.style.setProperty("--p", currentP.toFixed(4));
-    root.style.setProperty("--p-mid", pMid.toFixed(4));
-    root.style.setProperty("--p-end", pEnd.toFixed(4));
-    root.style.setProperty("--mx", currentMx.toFixed(4));
-    root.style.setProperty("--my", currentMy.toFixed(4));
-
-    if (progressBar) progressBar.style.width = (currentP * 100).toFixed(2) + "%";
-    requestAnimationFrame(stepScrollPhysics);
-  }
-
-  window.addEventListener("scroll", () => {
-    computeScrollTarget();
-    updateActiveScene();
-  }, { passive: true });
-  window.addEventListener("resize", computeScrollTarget, { passive: true });
-
-  if (!isTouch && !reduceMotion) {
-    document.addEventListener("mousemove", (e) => {
-      targetMx = (e.clientX / window.innerWidth - 0.5) * 2;
-      targetMy = (e.clientY / window.innerHeight - 0.5) * 2;
-    }, { passive: true });
-  }
-
-  computeScrollTarget();
-  updateActiveScene();
-  stepScrollPhysics();
-
   // ========== Mobile Nav Drawer ==========
   const navBtn = $("#navToggle");
   const navLinks = $("#navLinks");
@@ -212,52 +73,29 @@
     });
   });
 
-  // ========== Scroll Reveal Observer ==========
-  const revealObs = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (e.isIntersecting) {
-        e.target.classList.add("visible");
-        revealObs.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
-  $$(".reveal-up").forEach((el) => revealObs.observe(el));
+  // ========== Dynamic Writing & Portfolio Sync ==========
+  let cachedPosts = [];
+  let cachedPublicResume = null;
 
-  // ========== Custom Cursor ==========
-  if (!isTouch) {
-    document.body.classList.add("has-custom-cursor");
-    const dot = $("#cursorDot");
-    const ring = $("#cursorRing");
-    let x = 0, y = 0, rx = 0, ry = 0;
-    document.addEventListener("mousemove", (e) => {
-      x = e.clientX;
-      y = e.clientY;
-      if (dot) { dot.style.left = x + "px"; dot.style.top = y + "px"; }
-    }, { passive: true });
-    (function cursorLoop() {
-      rx += (x - rx) * 0.18;
-      ry += (y - ry) * 0.18;
-      if (ring) { ring.style.left = rx + "px"; ring.style.top = ry + "px"; }
-      requestAnimationFrame(cursorLoop);
-    })();
-    document.addEventListener("mouseover", (e) => {
-      if (e.target.closest("a, button, input, textarea, .editorial-card, .redacted-bar")) {
-        ring?.classList.add("hover");
-      } else {
-        ring?.classList.remove("hover");
-      }
-    });
+  function formatMonthDay(dateStr) {
+    if (!dateStr) return "";
+    const parts = String(dateStr).split("-");
+    return parts.length >= 3 ? `${parts[1]}/${parts[2]}` : dateStr;
   }
 
-  // ========== Home Recent Writing & Portfolio Sync ==========
-  let cachedPosts = [];
+  function formatYear(dateStr) {
+    return dateStr ? String(dateStr).slice(0, 4) : "";
+  }
 
-  async function renderHomeRecentPosts() {
-    const container = $("#recentPostsList");
-    if (!container || !i18n) return;
+  async function renderHomeWriting() {
+    const listEl = $("#recentPostsList");
+    const colEl = $("#homeWritingCol");
+    if (!listEl && !colEl) return;
+    if (!i18n) return;
+
     try {
       if (!cachedPosts.length) {
-        const res = await fetch("posts/index.json");
+        const res = await fetch("posts/index.json", { cache: "no-cache" });
         if (res.ok) cachedPosts = await res.json();
       }
     } catch {
@@ -266,81 +104,87 @@
 
     const lang = i18n.getLang();
     const t = i18n.dict[lang] || i18n.dict.en;
-    if (!cachedPosts.length) {
-      container.innerHTML = `<p class="writing-empty mono">${i18n.escapeHtml(t.writingEmpty)}</p>`;
-      return;
+
+    if (colEl) {
+      const topTwo = cachedPosts.slice(0, 2).map((p) => `
+        <div>
+          <a href="post.html?slug=${encodeURIComponent(p.slug)}" class="col-item-title"><span>${i18n.escapeHtml(i18n.getPostText(p.title, lang))}</span></a>
+          <p class="col-item-desc">${i18n.escapeHtml(i18n.getPostText(p.summary, lang))}</p>
+        </div>
+      `).join("");
+      colEl.innerHTML = topTwo + `
+        <div>
+          <a href="blog.html" class="col-item-title"><span data-i18n="writingAllTitle">${i18n.escapeHtml(t.writingAllTitle)}</span></a>
+          <p class="col-item-desc" data-i18n="writingAllDesc">${i18n.escapeHtml(t.writingAllDesc)}</p>
+        </div>
+      `;
     }
 
-    const recent = cachedPosts.slice(0, 4);
-    container.innerHTML = recent.map((post, idx) => {
-      const title = i18n.escapeHtml(i18n.getPostText(post.title, lang));
-      const summary = i18n.escapeHtml(i18n.getPostText(post.summary, lang));
-      const dateText = i18n.escapeHtml(i18n.formatDate(post.date, lang));
-      const tag = i18n.escapeHtml((post.tags && post.tags[0]) || "Essay");
-      const mins = Number(post.readingMinutes) || 3;
-      return `
-        <a class="writing-item${idx === 0 ? " featured" : ""}" href="post.html?slug=${encodeURIComponent(post.slug)}">
-          <div class="writing-meta mono">
-            <span class="writing-tag">${tag}</span>
-            <span>·</span>
-            <span>${dateText}</span>
-            <span>·</span>
-            <span>${mins} ${i18n.escapeHtml(t.writingMinRead)}</span>
-          </div>
-          <h3 class="writing-item-title">${title}</h3>
-          <p class="writing-summary">${summary}</p>
-        </a>
-      `;
-    }).join("");
+    if (listEl) {
+      if (!cachedPosts.length) {
+        listEl.innerHTML = `<p class="editorial-p">${i18n.escapeHtml(t.blogNoResults)}</p>`;
+        return;
+      }
+      let prevYear = "";
+      listEl.innerHTML = cachedPosts.slice(0, 6).map((p) => {
+        const y = formatYear(p.date);
+        const showYear = y !== prevYear;
+        prevYear = y;
+        const title = i18n.escapeHtml(i18n.getPostText(p.title, lang));
+        const md = i18n.escapeHtml(formatMonthDay(p.date));
+        return `
+          <a class="tabular-row" href="post.html?slug=${encodeURIComponent(p.slug)}">
+            <span class="tabular-left">${showYear ? i18n.escapeHtml(y) : ""}</span>
+            <span class="tabular-title">${title}</span>
+            <span class="tabular-right">${md}</span>
+          </a>
+        `;
+      }).join("");
+    }
   }
 
-  let cachedPublicResume = null;
   async function syncHomeProjects() {
-    const grid = $("#projectGrid");
-    if (!grid || !i18n) return;
+    const col = $("#homeProjectsCol");
+    if (!col || !i18n) return;
     try {
       if (!cachedPublicResume) {
-        const res = await fetch("data/resume.json");
+        const res = await fetch("data/resume.json", { cache: "no-cache" });
         if (res.ok) cachedPublicResume = await res.json();
       }
       if (!cachedPublicResume || !Array.isArray(cachedPublicResume.projects)) return;
       const lang = i18n.getLang();
-      grid.innerHTML = cachedPublicResume.projects.map((p) => {
-        const role = i18n.escapeHtml(i18n.getPostText(p.role, lang));
-        const desc = i18n.escapeHtml(i18n.getPostText(p.summary, lang));
-        const url = i18n.escapeHtml(p.url || "#");
-        return `
-          <article class="project-card editorial-card">
-            <div class="project-top">
-              <h3 class="project-title">
-                <a href="${url}" target="_blank" rel="noopener">${i18n.escapeHtml(p.name)}</a>
-              </h3>
-              <span class="project-arrow mono" aria-hidden="true">↗</span>
-            </div>
-            <p class="project-desc">${desc}</p>
-            <div class="project-meta mono"><span>${role}</span></div>
-          </article>
-        `;
-      }).join("");
-    } catch {
-      // Keep server-rendered Arbitra fallback cleanly
-    }
+      const t = i18n.dict[lang] || i18n.dict.en;
+      const projHtml = cachedPublicResume.projects.slice(0, 2).map((p) => `
+        <div>
+          <a href="${i18n.escapeHtml(p.url || "#")}" target="_blank" rel="noopener" class="col-item-title">
+            <span>${i18n.escapeHtml(p.name)}</span><span class="ext-arrow">↗</span>
+          </a>
+          <p class="col-item-desc">${i18n.escapeHtml(i18n.getPostText(p.summary, lang))}</p>
+        </div>
+      `).join("");
+      col.innerHTML = projHtml + `
+        <div>
+          <a href="resume.html" class="col-item-title"><span data-i18n="projDossierTitle">${i18n.escapeHtml(t.projDossierTitle)}</span></a>
+          <p class="col-item-desc" data-i18n="projDossierDesc">${i18n.escapeHtml(t.projDossierDesc)}</p>
+        </div>
+      `;
+    } catch { /* retain static HTML fallback */ }
   }
 
-  if (isHome) {
-    renderHomeRecentPosts();
+  if ($("#recentPostsList") || $("#homeProjectsCol")) {
+    renderHomeWriting();
     syncHomeProjects();
     window.addEventListener("mia:langchange", () => {
-      renderHomeRecentPosts();
+      renderHomeWriting();
       syncHomeProjects();
     });
   }
 
-  // ========== Interactive Terminal Emulator (Redacted & Blog/Resume Connected) ==========
+  // ========== Interactive Terminal Emulator ==========
   const termOverlay = $("#terminalOverlay");
   const termBody = $("#terminalBody");
   const termInput = $("#terminalInput");
-  const termHelp = "commands: help · whoami · blog · read <slug> · resume · pdf · scene · theme · links · clear · exit";
+  const termHelp = "commands: help · whoami · blog · read <slug> · resume · pdf · theme · links · clear · exit";
 
   function escapeHtml(s) {
     return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -357,9 +201,9 @@
     if (!termOverlay) return;
     termOverlay.hidden = false;
     termBody.innerHTML = "";
-    termPrint('<span class="t-muted">MIA_Ether continuum shell — type <span class="t-cyan">help</span></span>');
+    termPrint('<span class="t-muted">MIA_Ether shell — type <span class="t-cyan">help</span></span>');
     termPrint('<span class="t-green">mia@ether</span>:<span class="t-cyan">~</span>$ whoami');
-    termPrint("MIA_Ether · 23.13°N Guangzhou · AI / backend / data · [academic fields redacted]");
+    termPrint("MIA_Ether · Guangzhou · rebuilding CS fundamentals line by line");
     setTimeout(() => termInput?.focus(), 50);
   }
   function closeTerminal() {
@@ -375,48 +219,32 @@
     if (cmd === "help") {
       termPrint(`<span class="t-muted">${termHelp}</span>`);
     } else if (cmd === "whoami") {
-      termPrint("MIA_Ether · builder in progress · based in Guangzhou · public redacted mode");
-    } else if (cmd === "about") {
-      termPrint("AI applications · backend systems · data · CS50P -> CS61A line by line.");
-      termPrint('Full CV locked behind passcode: <a href="resume.html" style="color:#7ce2ff">resume.html</a>');
-    } else if (cmd === "skills") {
-      termPrint("Python · SQL · HTML/CSS/JS · Git · AI workflows");
+      termPrint("MIA_Ether · based in Guangzhou · public redacted mode");
     } else if (cmd === "blog" || cmd === "ls posts" || cmd === "ls") {
       try {
         if (!cachedPosts.length) {
-          const res = await fetch("posts/index.json");
+          const res = await fetch("posts/index.json", { cache: "no-cache" });
           if (res.ok) cachedPosts = await res.json();
         }
-        if (!cachedPosts.length) {
-          termPrint('<span class="t-muted">no posts yet</span>');
-        } else {
-          const lang = i18n ? i18n.getLang() : "en";
-          cachedPosts.forEach((p) => {
-            const title = i18n ? i18n.getPostText(p.title, lang) : p.slug;
-            termPrint(`<span class="t-cyan">${escapeHtml(p.slug)}</span>  <span class="t-muted">${escapeHtml(p.date)}</span>  ${escapeHtml(title)}`);
-          });
-          termPrint('<span class="t-muted">type <span class="t-cyan">read &lt;slug&gt;</span> to open</span>');
-        }
+        const lang = i18n ? i18n.getLang() : "en";
+        cachedPosts.forEach((p) => {
+          const title = i18n ? i18n.getPostText(p.title, lang) : p.slug;
+          termPrint(`<span class="t-cyan">${escapeHtml(p.slug)}</span>  <span class="t-muted">${escapeHtml(p.date)}</span>  ${escapeHtml(title)}`);
+        });
+        termPrint('<span class="t-muted">type <span class="t-cyan">read &lt;slug&gt;</span> to open</span>');
       } catch {
         termPrint('<span class="t-pink">failed to load posts/index.json</span>');
       }
     } else if (cmd.startsWith("read ")) {
       const slug = trimmed.slice(5).trim();
-      if (slug) {
-        termPrint(`opening <span class="t-cyan">${escapeHtml(slug)}</span>...`);
-        window.location.href = `post.html?slug=${encodeURIComponent(slug)}`;
-      }
+      if (slug) window.location.href = `post.html?slug=${encodeURIComponent(slug)}`;
     } else if (cmd === "resume" || cmd === "cv" || cmd === "unlock") {
       window.location.href = "resume.html";
     } else if (cmd === "pdf") {
       window.location.href = "resume.html?print=1";
-    } else if (cmd === "scene") {
-      const cur = updateActiveScene();
-      const pct = Math.round(currentP * 100);
-      termPrint(`altitude: <span class="t-cyan">${pct}%</span> · scene: <span class="t-pink">#${cur}</span>`);
     } else if (cmd === "theme") {
       toggleTheme();
-      termPrint(`switched theme to <span class="t-cyan">${root.getAttribute("data-theme")}</span>`);
+      termPrint(`theme: <span class="t-cyan">${root.getAttribute("data-theme")}</span>`);
     } else if (cmd === "links") {
       termPrint("X       https://x.com/MIA03ther");
       termPrint("GitHub  https://github.com/mia03ther");
@@ -438,90 +266,84 @@
     if (e.key === "Escape") closeTerminal();
   });
 
-  // ========== Dual-Mode Canvas: Monsoon Rain (Night) vs Blueprint Stardust (Day) ==========
-  const canvas = $("#particleCanvas");
-  if (canvas && !isTouch && !reduceMotion) {
+  // ========== Minimal Generative Corner Branches (antfu.me inspired) ==========
+  const canvas = $("#bgCanvas");
+  if (canvas && !reduceMotion) {
     const ctx = canvas.getContext("2d");
-    let W = 0, H = 0, drops = [], dust = [];
-    const mouse = { x: -1000, y: -1000 };
+    const r180 = Math.PI;
+    const r15 = Math.PI / 12;
+    let steps = [];
+    let rafId = null;
 
-    function resizeCanvas() {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-
-      const rainCount = Math.min(90, Math.floor(W / 18));
-      drops = Array.from({ length: rainCount }, () => ({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        len: 14 + Math.random() * 22,
-        speed: 5 + Math.random() * 6,
-        alpha: 0.08 + Math.random() * 0.16,
-        crimson: Math.random() < 0.08
-      }));
-
-      const dustCount = Math.min(95, Math.floor((W * H) / 18000));
-      dust = Array.from({ length: dustCount }, () => ({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        r: 0.8 + Math.random() * 1.8,
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: -0.15 - Math.random() * 0.35,
-        alpha: 0.15 + Math.random() * 0.35
-      }));
+    function polar(x, y, r, theta) {
+      return [x + r * Math.cos(theta), y + r * Math.sin(theta)];
     }
 
-    function drawAtmosphere() {
+    function spawnBranches() {
+      const dpr = window.devicePixelRatio || 1;
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      canvas.style.width = `${W}px`;
+      canvas.style.height = `${H}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      const isLight = root.getAttribute("data-theme") === "light";
-      const styles = getComputedStyle(root);
-      const accent = styles.getPropertyValue("--accent").trim() || "#7da7ff";
-      const popRed = styles.getPropertyValue("--pop-red").trim() || "#ff2e55";
 
-      if (!isLight) {
-        // Dark Mode: Fine Guangzhou Monsoon Rain Streaks
-        ctx.lineWidth = 1;
-        for (const d of drops) {
-          d.y += d.speed;
-          d.x -= d.speed * 0.14;
-          const dx = d.x - mouse.x;
-          const dy = d.y - mouse.y;
-          if (dx * dx + dy * dy < 12000) {
-            d.x += dx > 0 ? 1.5 : -1.5;
-          }
-          if (d.y > H + 30) { d.y = -30; d.x = Math.random() * (W + 100); }
-          if (d.x < -30) d.x = W + 20;
+      const stroke = getComputedStyle(root).getPropertyValue("--branch-stroke").trim() || "rgba(255,255,255,0.08)";
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1;
 
-          ctx.globalAlpha = d.alpha;
-          ctx.strokeStyle = d.crimson ? popRed : accent;
-          ctx.beginPath();
-          ctx.moveTo(d.x, d.y);
-          ctx.lineTo(d.x - d.len * 0.14, d.y + d.len);
-          ctx.stroke();
-        }
-      } else {
-        // Light Mode: Subtle Drafting Studio Motes
-        for (const p of dust) {
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
-          if (p.x < -10) p.x = W + 10;
-          if (p.x > W + 10) p.x = -10;
-          ctx.globalAlpha = p.alpha * 0.6;
-          ctx.fillStyle = accent;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
+      steps = [];
+      let iterations = 0;
+
+      function step(x, y, rad) {
+        const len = Math.random() * 6;
+        iterations++;
+        const [nx, ny] = polar(x, y, len, rad);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(nx, ny);
+        ctx.stroke();
+
+        // Keep branches subtly framing outer margins rather than crossing centered reading column
+        const inBounds = nx > -40 && nx < W + 40 && ny > -40 && ny < H + 40;
+        if (!inBounds) return;
+
+        const rate = iterations <= 3 ? 0.85 : 0.48;
+        if (Math.random() < rate) steps.push(() => step(nx, ny, rad + Math.random() * r15));
+        if (Math.random() < rate) steps.push(() => step(nx, ny, rad - Math.random() * r15));
       }
-      requestAnimationFrame(drawAtmosphere);
+
+      if (W < 760) {
+        steps.push(() => step(W * Math.random(), -5, r180 / 2));
+        steps.push(() => step(W * Math.random(), H + 5, -r180 / 2));
+      } else {
+        steps.push(() => step(-5, H * (0.18 + Math.random() * 0.25), 0));
+        steps.push(() => step(W + 5, H * (0.55 + Math.random() * 0.3), r180));
+        steps.push(() => step(W * (0.72 + Math.random() * 0.2), -5, r180 / 2));
+      }
+
+      let lastTime = performance.now();
+      cancelAnimationFrame(rafId);
+      function frame(now) {
+        if (now - lastTime >= 35) {
+          lastTime = now;
+          const prev = steps;
+          steps = [];
+          if (!prev.length) return;
+          for (const fn of prev) {
+            if (Math.random() < 0.5) steps.push(fn);
+            else fn();
+          }
+        }
+        if (steps.length) rafId = requestAnimationFrame(frame);
+      }
+      rafId = requestAnimationFrame(frame);
     }
 
-    document.addEventListener("mousemove", (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-    }, { passive: true });
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
-    drawAtmosphere();
+    window.addEventListener("resize", spawnBranches);
+    window.addEventListener("mia:themechange", spawnBranches);
+    spawnBranches();
   }
 })();

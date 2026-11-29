@@ -5,12 +5,12 @@
     "readingMinutes": 3,
     "tags": ["Essay", "Design", "Meta"],
     "title": {
-      "en": "Between Blueprints and Monsoon Night: Rebuilding My Corner of the Web",
-      "zh": "工程蓝图与南国夜雨之间：重构我的个人空间与写作起点"
+      "en": "Quiet Craft & Redacted Archive: Rebuilding My Corner of the Web",
+      "zh": "极简秩序与夜色留白：重构我的个人主页与写作起点"
     },
     "summary": {
-      "en": "Why I wanted a site with dual temperaments—rigorous engineering order in daylight, romantic pulse after midnight—and a zero-build Markdown blog.",
-      "zh": "为什么我希望个人网站拥有反差双面：白昼是克制的工程蓝图，入夜是南国霓虹与诗意频率；以及一套零构建的 Markdown 写作流。"
+      "en": "Why I stripped away noisy gradients for restrained editorial typography, a zero-build Markdown blog, and a passcode-locked CV.",
+      "zh": "为什么我删掉繁复装饰转而采用克制的期刊排版，并搭建零构建 Markdown 博客与口令加密简历。"
     }
   },
   {
